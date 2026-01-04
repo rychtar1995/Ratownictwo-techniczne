@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Quiz PSP – Ratownictwo techniczne (zakres podstawowy + sprzęt)</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#111b2e; --muted:#93a4c7; --text:#e8eefc;
+      --accent:#6ee7ff; --good:#34d399; --bad:#fb7185; --warn:#fbbf24;
+      --border:rgba(255,255,255,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% -10%, rgba(110,231,255,.18), transparent 60%),
+                  radial-gradient(900px 700px at 100% 0%, rgba(251,113,133,.16), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    .wrap{max-width:880px;margin:0 auto;padding:18px 14px 26px}
+    .top{
+      display:flex; gap:10px; align-items:flex-start; justify-content:space-between;
+      margin-bottom:14px;
+    }
+    .brand{
+      display:flex; flex-direction:column; gap:4px;
+    }
+    .brand h1{
+      margin:0; font-size:18px; letter-spacing:.2px; font-weight:750;
+    }
+    .brand p{
+      margin:0; color:var(--muted); font-size:13px; line-height:1.35;
+    }
+    .chiprow{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px}
+    .chip{
+      border:1px solid var(--border); color:var(--muted);
+      padding:6px 10px; border-radius:999px; font-size:12px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid var(--border);
+      border-radius:18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      overflow:hidden;
+    }
+    .cardhead{
+      padding:14px 14px 10px; border-bottom:1px solid var(--border);
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .progressrow{display:flex; justify-content:space-between; align-items:center; gap:10px}
+    .progressrow .meta{
+      font-size:12px; color:var(--muted);
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+    .bar{
+      height:10px; border-radius:999px; background: rgba(255,255,255,.06);
+      border:1px solid var(--border); overflow:hidden;
+    }
+    .bar > div{
+      height:100%; width:0%;
+      background: linear-gradient(90deg, rgba(110,231,255,.95), rgba(52,211,153,.95));
+      border-radius:999px;
+      transition: width .25s ease;
+    }
+    .cardbody{padding:14px}
+    .q{
+      font-size:18px; font-weight:720; line-height:1.3; margin:0 0 12px;
+    }
+    .sub{
+      margin:0 0 12px; color:var(--muted); font-size:13px; line-height:1.45;
+    }
+    .opts{display:flex; flex-direction:column; gap:10px}
+    .opt{
+      width:100%;
+      text-align:left;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      color:var(--text);
+      padding:12px 12px;
+      border-radius:14px;
+      display:flex; gap:10px; align-items:flex-start;
+      cursor:pointer;
+      transition: transform .04s ease, background .15s ease, border-color .15s ease;
+    }
+    .opt:active{transform: scale(.99)}
+    .badge{
+      flex:0 0 auto;
+      width:28px; height:28px;
+      border-radius:10px;
+      display:grid; place-items:center;
+      font-weight:800; font-size:13px;
+      background: rgba(110,231,255,.12);
+      border:1px solid rgba(110,231,255,.30);
+      color: var(--accent);
+      margin-top:1px;
+    }
+    .opt .txt{font-size:15px; line-height:1.35}
+    .opt.disabled{cursor:default; opacity:.95}
+    .opt.correct{
+      border-color: rgba(52,211,153,.60);
+      background: rgba(52,211,153,.10);
+    }
+    .opt.wrong{
+      border-color: rgba(251,113,133,.55);
+      background: rgba(251,113,133,.10);
+    }
+    .opt.neutral{
+      opacity:.75;
+    }
+
+    .explain{
+      margin-top:12px;
+      border-top:1px solid var(--border);
+      padding-top:12px;
+      display:none;
+    }
+    .explain .tag{
+      display:inline-flex; gap:8px; align-items:center;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:10px;
+    }
+    .explain .tag b{color:var(--text)}
+    .explain p{margin:0; color:var(--text); line-height:1.45}
+
+    .actions{
+      display:flex; gap:10px; flex-wrap:wrap; justify-content:space-between; align-items:center;
+      padding:14px; border-top:1px solid var(--border);
+      background: rgba(0,0,0,.10);
+    }
+    .btnrow{display:flex; gap:10px; flex-wrap:wrap}
+    button{
+      border:none; border-radius:14px;
+      padding:12px 14px;
+      font-weight:750; cursor:pointer;
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+    button.primary{
+      background: linear-gradient(90deg, rgba(110,231,255,.95), rgba(52,211,153,.95));
+      color:#05202a;
+      border-color: rgba(110,231,255,.40);
+    }
+    button:disabled{opacity:.55; cursor:not-allowed}
+    .score{
+      font-size:12px; color:var(--muted);
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .score b{color:var(--text)}
+    .footer{
+      margin-top:12px; color:var(--muted); font-size:12px; line-height:1.45;
+      opacity:.95;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      border:1px solid var(--border); padding:2px 6px; border-radius:8px; background: rgba(255,255,255,.04);
+      color: var(--text);
+    }
+
+    /* Start / End screens */
+    .center{
+      text-align:center;
+      padding:22px 16px;
+    }
+    .big{
+      font-size:22px; font-weight:850; margin:0 0 6px;
+    }
+    .hint{margin:0; color:var(--muted); line-height:1.45}
+    .grid2{
+      display:grid; grid-template-columns:1fr; gap:10px; margin-top:14px;
+    }
+    @media(min-width:720px){
+      .grid2{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <h1>Quiz PSP – Ratownictwo techniczne (zakres podstawowy + sprzęt)</h1>
+        <p>Tryb egzaminacyjny: 1 pytanie na ekran, odpowiedzi A/B/C/D, uzasadnienie po wyborze, brak auto-przeskoku.</p>
+        <div class="chiprow">
+          <span class="chip">KSRG / PSP</span>
+          <span class="chip">Zakres podstawowy</span>
+          <span class="chip">ŚOI + normy</span>
+          <span class="chip">Sprzęt hydrauliczny PN-EN 13204</span>
+          <span class="chip">Normatyw wyposażenia</span>
+        </div>
+      </div>
+      <div class="chip">offline • HTML</div>
+    </div>
+
+    <div class="card" id="card">
+      <!-- Filled by JS -->
+    </div>
+
+    <div class="footer">
+      Skróty klawiszowe: <span class="kbd">1–4</span> wybór odpowiedzi, <span class="kbd">Enter</span> dalej (po odpowiedzi), <span class="kbd">R</span> restart.
+    </div>
+  </div>
+
+<script>
+/* =======================
+   BAZA PYTAŃ (80)
+   ======================= */
+const QUESTION_BANK = [
+  // --- ORGANIZACJA / ZAKRES / ZADANIA ---
+  {
+    q: "Ratownictwo techniczne w KSRG obejmuje przede wszystkim…",
+    a: [
+      "planowanie, organizowanie i realizację działań niezbędnych do poszukiwania i dotarcia do osób/zwierząt oraz likwidacji lub ograniczenia zagrożeń",
+      "wyłącznie działania związane z usuwaniem skutków pożarów w budynkach",
+      "jedynie zabezpieczanie miejsca zdarzenia i kierowanie ruchem drogowym",
+      "wyłącznie działania specjalistyczne realizowane przez grupy specjalistyczne"
+    ],
+    correct: 0,
+    exp: "W skrypcie ratownictwo techniczne zdefiniowano jako planowanie/organizowanie/realizację działań do poszukiwania i dotarcia do poszkodowanych (także zwierząt) oraz zmniejszenia/likwidacji zagrożeń dla życia, zdrowia, mienia lub środowiska."
+  },
+  {
+    q: "Ratownictwo techniczne w KSRG realizuje się w zakresie:",
+    a: ["podstawowym i specjalistycznym", "tylko podstawowym", "tylko specjalistycznym", "podstawowym, chemicznym i wodnym"],
+    correct: 0,
+    exp: "Wprost wskazano dwa zakresy: podstawowy oraz specjalistyczny."
+  },
+  {
+    q: "Zakres podstawowy ratownictwa technicznego obejmuje czynności wykonywane przez:",
+    a: [
+      "wszystkie JRG PSP oraz inne podmioty deklarujące całodobową i całoroczną gotowość w ramach posiadanych możliwości",
+      "wyłącznie grupy specjalistyczne PSP",
+      "tylko jednostki OSP spoza KSRG",
+      "tylko służby medyczne (PRM)"
+    ],
+    correct: 0,
+    exp: "Zakres podstawowy dotyczy powszechnej zdolności – JRG PSP i innych podmiotów, które deklarują gotowość operacyjną oraz posiadają możliwości organizacyjno-sprzętowe i wyszkolenie."
+  },
+  {
+    q: "Które podmioty realizują ratownictwo techniczne w zakresie podstawowym?",
+    a: [
+      "JRG PSP, OSP w KSRG deklarujące gotowość oraz inne współpracujące podmioty deklarujące gotowość",
+      "tylko JRG PSP",
+      "tylko OSP w KSRG",
+      "tylko podmioty prywatne posiadające sprzęt hydrauliczny"
+    ],
+    correct: 0,
+    exp: "Wymieniono: JRG PSP, jednostki OSP włączone do KSRG (deklarujące zdolność) oraz inne współpracujące podmioty deklarujące zdolność."
+  },
+  {
+    q: "Jednym z zadań ratownictwa technicznego (zakres podstawowy) jest:",
+    a: [
+      "rozpoznanie i ocena zagrożenia dla życia i zdrowia oraz środowiska i mienia",
+      "wyłącznie transport poszkodowanych do szpitala",
+      "wyłącznie zabezpieczanie imprez masowych",
+      "wyłącznie usuwanie zatorów lodowych na rzekach"
+    ],
+    correct: 0,
+    exp: "W zadaniach zakresu podstawowego wskazano rozpoznanie i ocenę zagrożenia m.in. dla życia/zdrowia oraz środowiska/mienia."
+  },
+  {
+    q: "W zakresie podstawowym przewidziano niesienie pomocy uwięzionym osobom poprzez:",
+    a: [
+      "dotarcie do poszkodowanych, udzielenie KPP oraz przekazanie poza strefę zagrożenia zespołom PRM",
+      "wyłącznie ewakuację zwierząt",
+      "wyłącznie działania gaśnicze w pojeździe",
+      "zastosowanie wyłącznie narzędzia COMBI zamiast innych technik"
+    ],
+    correct: 0,
+    exp: "Skrypt wskazuje: dotarcie do uwięzionych, KPP i przekazanie poszkodowanych poza strefę zagrożenia zespołom PRM."
+  },
+  {
+    q: "Który punkt należy do zadań zakresu podstawowego?",
+    a: [
+      "stabilizacja, cięcie, rozpieranie, podnoszenie lub przemieszczanie elementów konstrukcji w ramach posiadanego wyposażenia",
+      "tylko prace nurkowe",
+      "tylko ratownictwo wysokościowe",
+      "tylko dekontaminacja masowa"
+    ],
+    correct: 0,
+    exp: "W zadaniach ujęto stabilizację/cięcie/rozpieranie/podnoszenie/przemieszczanie elementów konstrukcji w ramach posiadanego wyposażenia."
+  },
+  {
+    q: "W zakresie podstawowym ujęto także:",
+    a: [
+      "likwidację lub ograniczanie niewielkich, nagłych zagrożeń wywołanych przez substancje niebezpieczne",
+      "wyłącznie obsługę dźwigów bez kwalifikacji",
+      "wyłącznie działania po trzęsieniach ziemi",
+      "wyłącznie działania z użyciem ciężkiego sprzętu inżynieryjnego"
+    ],
+    correct: 0,
+    exp: "W zadaniach znajduje się również likwidacja/ograniczanie niewielkich, nagłych zagrożeń od substancji niebezpiecznych lub innych czynników szkodliwych."
+  },
+  {
+    q: "Organizację ratownictwa technicznego (zakres podstawowy) w KSRG zapewnia właściwy terytorialnie:",
+    a: ["komendant powiatowy lub miejski PSP", "komendant główny PSP w każdej sprawie", "wojewoda", "dyrektor PRM"],
+    correct: 0,
+    exp: "W skrypcie wskazano, że organizuje je właściwy terytorialnie komendant powiatowy lub miejski PSP."
+  },
+  {
+    q: "Skrypt podkreśla, że docelowo zdolność do działań w zakresie podstawowym powinna być:",
+    a: ["powszechna dla wszystkich podmiotów KSRG", "ograniczona do JRG PSP", "tylko dla OSP w KSRG", "tylko dla grup specjalistycznych"],
+    correct: 0,
+    exp: "Wprost zaznaczono kierunek rozwoju: powszechna zdolność do poziomu podstawowego."
+  },
+
+  // --- NORMATYW + GOTOWOŚĆ OPERACYJNA ---
+  {
+    q: "Minimalny normatyw (zakres podstawowy) obejmuje m.in. rozpieracz ramieniowy z akcesoriami w liczbie:",
+    a: ["1 szt.", "2 szt.", "3 szt.", "1 kpl. = zawsze 2 szt."],
+    correct: 0,
+    exp: "W zestawieniu minimalnym: rozpieracz ramieniowy z akcesoriami – 1 szt."
+  },
+  {
+    q: "Hydrauliczne nożyce do cięcia w minimalnym normatywie to:",
+    a: ["1 kpl.", "2 kpl.", "1 szt.", "brak w normatywie"],
+    correct: 0,
+    exp: "W normatywie: hydrauliczne nożyce do cięcia – 1 kpl."
+  },
+  {
+    q: "Cylindry rozpierające w minimalnym normatywie powinny występować jako:",
+    a: [
+      "2 kpl. o różnej długości, z zestawem końcówek wymiennych",
+      "1 kpl. bez końcówek wymiennych",
+      "1 szt. teleskopowa",
+      "4 szt. jednakowej długości"
+    ],
+    correct: 0,
+    exp: "W normatywie: 2 komplety o różnej długości + końcówki (krzyżowe, klinowa, stożkowa)."
+  },
+  {
+    q: "Agregat zasilający do narzędzi hydraulicznych w minimalnym normatywie powinien mieć model pracy minimum:",
+    a: ["ATO", "TTO", "DTO", "RTO"],
+    correct: 0,
+    exp: "W zestawieniu: agregat zasilający o modelu pracy min. ATO – 1 szt."
+  },
+  {
+    q: "Zestaw węży hydraulicznych (minimalny normatyw) powinien mieć długość minimum:",
+    a: ["5 metrów", "3 metry", "10 metrów", "15 metrów"],
+    correct: 0,
+    exp: "W normatywie: zestaw węży hydraulicznych o długości min. 5 metrów – 2 kpl."
+  },
+  {
+    q: "Wysokociśnieniowe poduszki pneumatyczne do podnoszenia w minimalnym normatywie: liczba i nośność to:",
+    a: [
+      "2 szt. (zalecane dla OSP) o nośności od 50 kN do 300 kN, o różnej nośności",
+      "1 szt. o nośności 300 kN",
+      "4 szt. o jednakowej nośności 50 kN",
+      "2 szt. o nośności wyłącznie 10–30 kN"
+    ],
+    correct: 0,
+    exp: "W normatywie: 2 szt. (Z – zalecane dla OSP), nośność 50–300 kN, różna nośność."
+  },
+  {
+    q: "Butla na sprężone powietrze do poduszek pneumatycznych (minimalny normatyw) ma pojemność minimum:",
+    a: ["6 litrów", "2 litry", "10 litrów", "12 litrów"],
+    correct: 0,
+    exp: "W normatywie: butla o pojemności min. 6 litrów."
+  },
+  {
+    q: "W minimalnym normatywie znajduje się też zbijak do szyb hartowanych w liczbie:",
+    a: ["1 szt.", "2 szt.", "4 szt.", "brak w normatywie"],
+    correct: 0,
+    exp: "W zestawieniu minimalnym: zbijak do szyb hartowanych – 1 szt."
+  },
+  {
+    q: "Nóż do pasów bezpieczeństwa w minimalnym normatywie występuje w liczbie:",
+    a: ["2 szt.", "1 szt.", "4 szt.", "brak w normatywie"],
+    correct: 0,
+    exp: "W normatywie: nóż do pasów bezpieczeństwa – 2 szt."
+  },
+  {
+    q: "Gotowość operacyjna w zakresie podstawowym zakłada co najmniej zastęp ratowniczy złożony z minimum:",
+    a: ["6 ratowników", "4 ratowników", "8 ratowników", "3 ratowników"],
+    correct: 0,
+    exp: "W standardzie gotowości: co najmniej 6 ratowników wyposażonych minimalnie w sprzęt normatywny."
+  },
+  {
+    q: "W standardzie gotowości operacyjnej podkreślono konieczność zachowania:",
+    a: ["niezwłocznego czasu alarmowania", "alarmowania tylko w dzień", "alarmowania do 15 minut", "alarmowania po przybyciu dowódcy powiatu"],
+    correct: 0,
+    exp: "Wprost: przy zachowaniu NIEZWŁOCZNEGO czasu alarmowania."
+  },
+
+  // --- ŚOI / BHP / NORMY ---
+  {
+    q: "Środki ochrony indywidualnej (ŚOI) to urządzenia/wyposażenie przewidziane do:",
+    a: [
+      "noszenia lub trzymania przez użytkownika w celu ochrony przed jednym lub większą liczbą zagrożeń",
+      "wyłącznie przechowywania w samochodzie na wypadek kontroli",
+      "zabezpieczenia wyłącznie poszkodowanych, a nie ratowników",
+      "stosowania tylko podczas ćwiczeń, nie działań realnych"
+    ],
+    correct: 0,
+    exp: "Skrypt podaje definicję ŚOI zgodną z przepisami: noszenie/trzymanie w celu ochrony przed zagrożeniami."
+  },
+  {
+    q: "Umundurowanie specjalne ratownika (ŚOI) opisano jako zgodne z normą:",
+    a: ["PN-EN 469", "PN-EN 443", "PN-EN 15090", "PN-EN 659"],
+    correct: 0,
+    exp: "Umundurowanie specjalne – PN-EN 469."
+  },
+  {
+    q: "Hełm strażacki (ŚOI) jest zgodny z normą:",
+    a: ["PN-EN 443", "PN-EN 469", "PN-EN 15090", "PN-EN 149"],
+    correct: 0,
+    exp: "Hełm strażacki – PN-EN 443."
+  },
+  {
+    q: "Buty strażackie (ŚOI) są zgodne z normą:",
+    a: ["PN-EN 15090", "PN-EN 443", "PN-EN 659", "PN-EN 388"],
+    correct: 0,
+    exp: "Buty strażackie – PN-EN 15090."
+  },
+  {
+    q: "Rękawice specjalne strażackie (ŚOI) są zgodne z normą:",
+    a: ["PN-EN 659", "PN-EN 388", "PN-EN 149", "PN-EN 166"],
+    correct: 0,
+    exp: "Rękawice specjalne – PN-EN 659."
+  },
+  {
+    q: "Dodatkowa ochrona oczu (gogle/okulary przylegające) w ratownictwie technicznym powinna spełniać normę:",
+    a: ["PN-EN 166", "PN-EN 149", "PN-EN 15090", "PN-EN 381-7"],
+    correct: 0,
+    exp: "Wskazano, że przyłbica hełmu bywa niewystarczająca — warto stosować ochronę oczu zgodną z PN-EN 166."
+  },
+  {
+    q: "„Rękawice techniczne” używane przez ratowników powinny spełniać wymagania normy:",
+    a: ["PN-EN 388:2006", "PN-EN 659", "PN-EN 469", "PN-EN 443"],
+    correct: 0,
+    exp: "Rękawice techniczne muszą spełniać PN-EN 388:2006 (zagrożenia mechaniczne)."
+  },
+  {
+    q: "PN-EN 388 (dla rękawic chroniących przed zagrożeniami mechanicznymi) definiuje m.in. wytrzymałość na:",
+    a: ["ścieranie, przecięcie, przekłucie, rozerwanie", "temperaturę zapłonu, promień zgięcia, ciśnienie", "wibracje, hałas, mgłę", "wyłącznie na przecięcie"],
+    correct: 0,
+    exp: "Skrypt wymienia parametry PN-EN 388: ścieranie/przecięcie/przekłucie/rozerwanie."
+  },
+  {
+    q: "Rękawice techniczne NIE nadają się do pracy pilarką do drewna, bo…",
+    a: [
+      "nie chronią przed przecięciem łańcuchem pilarki; dla tego zastosowania wskazano normę PN-EN 381-7",
+      "są za ciepłe i powodują pocenie",
+      "zawsze są niepalne i przeszkadzają w chwytaniu",
+      "są obowiązkowo zabronione w PSP"
+    ],
+    correct: 0,
+    exp: "Wprost: rękawice techniczne nie chronią przed łańcuchem; rękawice do pilarki – PN-EN 381-7."
+  },
+  {
+    q: "Maska pyłowa w ratownictwie technicznym powinna mieć poziom filtracji minimum:",
+    a: ["FFP2 (PN-EN 149)", "FFP1 (PN-EN 149)", "FFP3 tylko w każdym przypadku", "P1 (PN-EN 136)"],
+    correct: 0,
+    exp: "Skrypt: maska pyłowa min. FFP2, norma PN-EN 149 – ochrona przed pyłem szklanym."
+  },
+  {
+    q: "Kominiarka strażacka (ŚOI) wskazana w skrypcie odpowiada normie:",
+    a: ["PN-EN 13911:2017-10", "PN-EN 15090", "PN-EN 443", "PN-EN 388"],
+    correct: 0,
+    exp: "Wymieniono kominiarkę strażacką PN-EN 13911:2017-10."
+  },
+  {
+    q: "Sprzęt ochrony dróg oddechowych (ŚOD) w skrypcie powiązano z normami:",
+    a: ["PN-EN 136 i PN-EN 137", "PN-EN 469 i PN-EN 443", "PN-EN 388 i PN-EN 381-7", "PN-EN 149 i PN-EN 166"],
+    correct: 0,
+    exp: "Wskazano PN-EN 136 i PN-EN 137 dla ŚOD."
+  },
+
+  // --- ZESTAWY HYDRAULICZNE / PN-EN 13204 / WYMAGANIA OGÓLNE ---
+  {
+    q: "Ratowniczy zestaw hydrauliczny to zespół elementów umożliwiających m.in.:",
+    a: ["cięcie, rozpieranie, zgniatanie i ciągnięcie elementów konstrukcji pojazdów", "wyłącznie podawanie prądów gaśniczych", "wyłącznie wentylację nadciśnieniową", "wyłącznie ewakuację medyczną"],
+    correct: 0,
+    exp: "W definicji zestawu: umożliwia cięcie/rozpieranie/zgniatanie/ciągnięcie elementów konstrukcji."
+  },
+  {
+    q: "Ratowniczy zestaw hydrauliczny składa się z:",
+    a: ["narzędzi, agregatu zasilającego i zestawów węża", "narzędzi, wentylatora i agregatu prądotwórczego", "wyłącznie narzędzi ręcznych", "poduszek pneumatycznych i butli ODO"],
+    correct: 0,
+    exp: "Skrypt: narzędzia + agregat zasilający + zestawy węża."
+  },
+  {
+    q: "W zakresie podstawowym (wg PN-EN 13204 w skrypcie) wyróżnia się narzędzia hydrauliczne:",
+    a: ["nożyce, rozpieracze, cylindry rozpierające", "nożyce, piły tarczowe, młoty", "rozpieracze, wyciągarki, drabiny", "podnośniki, dźwigi, ładowarki"],
+    correct: 0,
+    exp: "Wprost: nożyce, rozpieracze, cylindry rozpierające."
+  },
+  {
+    q: "Wybrane wymaganie ogólne PN-EN 13204: czasy otwarcia lub zamknięcia narzędzi hydraulicznych nie powinny wynosić mniej niż:",
+    a: ["2 sekundy", "1 sekunda", "5 sekund", "10 sekund"],
+    correct: 0,
+    exp: "W wymaganiach ogólnych: nie mniej niż 2 sekundy."
+  },
+  {
+    q: "Maksymalna masa narzędzia/agregatu/zwijadła zaprojektowanych do przenoszenia i uruchamiania przez jedną osobę to:",
+    a: ["25 kg", "15 kg", "35 kg", "50 kg"],
+    correct: 0,
+    exp: "Wymaganie PN-EN 13204: maks. 25 kg dla 1 osoby."
+  },
+  {
+    q: "Jeśli narzędzie/agregat ma masę > 25 kg, powinno być skonstruowane do przenoszenia co najmniej przez:",
+    a: ["2 osoby (zależnie od wielokrotności 25 kg)", "3 osoby zawsze", "1 osobę z pasem", "dowolnie – bez wymagań"],
+    correct: 0,
+    exp: "Skrypt: >25 kg → przenoszenie co najmniej przez 2 osoby (zależnie od wielokrotności 25 kg)."
+  },
+  {
+    q: "Szybkozłącza do połączenia pod ciśnieniem i połączenia (PN-EN 13204) nie powinny być:",
+    a: ["wymienne", "czyszczone", "oznaczone kolorami", "stosowane w zestawach węża"],
+    correct: 0,
+    exp: "Wymaganie: szybkozłącza nie powinny być wymienne."
+  },
+  {
+    q: "Szybkozłącza powinny być tak skonstruowane, aby podczas przyłączania/odłączania:",
+    a: ["zapobiegać ciągłemu wyciekowi cieczy", "zawsze wypuścić olej na zewnątrz", "blokować pracę narzędzia na stałe", "wymagać użycia klucza dynamometrycznego"],
+    correct: 0,
+    exp: "Wymaganie: zapobieganie ciągłemu wyciekowi cieczy."
+  },
+  {
+    q: "W celach połączenia/rozłączenia szybkozłącza powinny mieć możliwość:",
+    a: ["uwolnienia ciśnienia", "podgrzewania cieczy", "zwiększenia ciśnienia o 50%", "pracy tylko w pozycji zamkniętej"],
+    correct: 0,
+    exp: "Wymaganie: możliwość uwolnienia ciśnienia."
+  },
+  {
+    q: "Ciecz hydrauliczna (wg wymagań w skrypcie) powinna mieć temperaturę zapłonu nie niższą niż:",
+    a: ["90°C", "60°C", "120°C", "30°C"],
+    correct: 0,
+    exp: "Wymaganie: temp. zapłonu ≥ 90°C."
+  },
+  {
+    q: "Ciecz hydrauliczna powinna zachowywać charakterystyki eksploatacyjne w zakresie temperatur:",
+    a: ["od ok. -20°C do +80°C", "od 0°C do +40°C", "od -5°C do +120°C", "tylko w temperaturach dodatnich"],
+    correct: 0,
+    exp: "Wymaganie: -20°C (±1) do +80°C (±1)."
+  },
+  {
+    q: "Węże hydrauliczne (PN-EN 13204 w skrypcie) powinny mieć promień zgięcia nie większy niż:",
+    a: ["75 mm", "50 mm", "100 mm", "150 mm"],
+    correct: 0,
+    exp: "Wymaganie: promień zgięcia ≤ 75 mm."
+  },
+  {
+    q: "Zestawy węża powinny być dostarczane z zabezpieczeniem przeciw załamaniu na każdym końcu, np.:",
+    a: ["zabezpieczenie ze sprężyny", "taśma izolacyjna", "opaska zaciskowa bez normy", "sznurek"],
+    correct: 0,
+    exp: "Wymieniono zabezpieczenia ze sprężyny przeciw załamaniu."
+  },
+  {
+    q: "Akcesoria do narzędzi (PN-EN 13204) powinny wytrzymywać:",
+    a: ["1,5-krotność maksymalnych sił/ciśnień przewidzianych konstrukcją narzędzi", "dokładnie 1-krotność sił", "tylko 0,5-krotność sił", "dowolne obciążenia bez ograniczeń"],
+    correct: 0,
+    exp: "Wymaganie: 1,5× maksymalnych sił/ciśnień."
+  },
+  {
+    q: "Siła wymagana do ręcznego uruchomienia pompy ręcznej nie powinna przekraczać:",
+    a: ["320 N", "200 N", "400 N", "500 N"],
+    correct: 0,
+    exp: "Wymaganie: ręczna ≤ 320 N (nożna ≤ 400 N)."
+  },
+  {
+    q: "Siła wymagana do uruchomienia pompy nożnej nie powinna przekraczać:",
+    a: ["400 N", "320 N", "280 N", "600 N"],
+    correct: 0,
+    exp: "Wymaganie: nożna ≤ 400 N."
+  },
+
+  // --- NOŻYCE: DZIAŁANIE, TYPY, ZDOLNOŚĆ CIĘCIA, OZNACZENIA ---
+  {
+    q: "Nożyce hydrauliczne zmieniają ruch prostoliniowy siłownika na:",
+    a: ["ruch kątowy ostrzy", "ruch obrotowy całego narzędzia", "drgania wysokiej częstotliwości", "ruch liniowy szczęk bez zmiany kierunku"],
+    correct: 0,
+    exp: "Zasada działania nożyc: zmiana ruchu siłownika na ruch kątowy ostrzy."
+  },
+  {
+    q: "Nożyce dzieli się na typy (PN-EN 13204) m.in. według:",
+    a: ["nominalnego rozwarcia ostrzy", "koloru obudowy", "rodzaju paliwa w agregacie", "długości przewodów elektrycznych"],
+    correct: 0,
+    exp: "W tabeli typów nożyc kryterium to nominalne rozwarcie."
+  },
+  {
+    q: "Typ nożyc AC odpowiada nominalnemu rozwarciu:",
+    a: ["< 150 mm", "150–199 mm", "> 200 mm", "zawsze 250 mm"],
+    correct: 0,
+    exp: "Tab. 1: AC <150 mm, BC 150–199 mm, CC >200 mm."
+  },
+  {
+    q: "Typ nożyc BC odpowiada nominalnemu rozwarciu:",
+    a: ["150–199 mm", "< 150 mm", "> 200 mm", "dokładnie 150 mm"],
+    correct: 0,
+    exp: "Tab. 1: BC 150–199 mm."
+  },
+  {
+    q: "Typ nożyc CC odpowiada nominalnemu rozwarciu:",
+    a: ["> 200 mm", "< 150 mm", "150–199 mm", "zawsze < 100 mm"],
+    correct: 0,
+    exp: "Tab. 1: CC >200 mm."
+  },
+  {
+    q: "Oznaczenie nożyc „CC 250H/20” oznacza m.in., że zdolność cięcia to:",
+    a: ["H", "C", "D", "A"],
+    correct: 0,
+    exp: "W przykładzie: CC 250H/20 → typ CC, rozwarcie 250 mm, zdolność H, masa 20 kg."
+  },
+  {
+    q: "W charakterystyce nożyc: najmniejsza siła cięcia występuje zwykle:",
+    a: ["na końcach ostrzy", "przy śrubie sworznia", "zawsze w połowie ostrza", "nie zależy od miejsca"],
+    correct: 0,
+    exp: "Skrypt: najmniejsza siła na końcu ostrzy, największa przy sworzniu."
+  },
+  {
+    q: "W charakterystyce nożyc: największa siła cięcia występuje zwykle:",
+    a: ["przy śrubie sworznia (osi obrotu)", "na końcówkach ostrzy", "zawsze w środku", "nie da się określić"],
+    correct: 0,
+    exp: "Skrypt: największa przy śrubie sworznia."
+  },
+  {
+    q: "Wg skryptu, przy pomocy nożyc można wykonać m.in. cięcie okalające, które polega na:",
+    a: ["całkowitym objęciu przecinanego elementu przez ostrza (np. słupek)", "wcinaniu się ostrzy w materiał (np. nacięcie dachu)", "kruszeniu szkła bez cięcia", "przecięciu wyłącznie pasów bezpieczeństwa"],
+    correct: 0,
+    exp: "Cięcie okalające: ostrza obejmują element (np. słupek)."
+  },
+  {
+    q: "Wg skryptu, cięcie penetrujące oznacza, że ostrza:",
+    a: ["wcinają się w materiał (np. przy nacięciu dachu)", "zawsze obejmują element dookoła", "służą tylko do cięcia prętów okrągłych", "nie może być wykonane w ratownictwie technicznym"],
+    correct: 0,
+    exp: "Cięcie penetrujące: ostrza wcinają się w materiał (np. nacięcie dachu)."
+  },
+
+  // --- ROZPIERACZE: TYPY, POMIAR, CHARAKTERYSTYKA ---
+  {
+    q: "Rozpieracze (PN-EN 13204) dzieli się na typy m.in. w zależności od:",
+    a: ["minimalnego rozwarcia ramion i zdolności rozpierania", "koloru rękojeści", "marki agregatu", "ilości paliwa w agregacie"],
+    correct: 0,
+    exp: "Wskazano: typy zależą od minimalnego rozwarcia ramion i zdolności rozpierania."
+  },
+  {
+    q: "Pomiar siły rozpierania F wykonuje się na końcówkach roboczych narzędzia w odległości nie większej niż:",
+    a: ["25 mm od wierzchołka", "10 mm od wierzchołka", "50 mm od wierzchołka", "100 mm od wierzchołka"],
+    correct: 0,
+    exp: "Skrypt: pomiar F na końcówkach, na odcinku ≤ 25 mm od wierzchołka."
+  },
+  {
+    q: "Minimalne rozwarcie ramion „A” mierzy się:",
+    a: [
+      "na końcówkach roboczych od pozycji zamkniętej do pełnego rozwarcia ramion",
+      "w połowie ramion od pozycji otwartej do zamkniętej",
+      "od sworznia do końcówki w pozycji zamkniętej",
+      "tylko na podstawie tabliczki znamionowej"
+    ],
+    correct: 0,
+    exp: "W skrypcie: A w mm, mierzone na końcówkach od pozycji zamkniętej do pełnego rozwarcia."
+  },
+  {
+    q: "Typ rozpieracza AS (tab. typów) ma minimalną siłę rozpierania:",
+    a: ["20 kN", "50 kN", "80 kN", "90 kN"],
+    correct: 0,
+    exp: "Tab. 3: AS → 20 kN."
+  },
+  {
+    q: "Typ rozpieracza BS (tab. typów) ma minimalną siłę rozpierania:",
+    a: ["50 kN", "20 kN", "80 kN", "35 kN"],
+    correct: 0,
+    exp: "Tab. 3: BS → 50 kN."
+  },
+  {
+    q: "Typ rozpieracza CS (tab. typów) ma minimalną siłę rozpierania:",
+    a: ["80 kN", "20 kN", "50 kN", "25 kN"],
+    correct: 0,
+    exp: "Tab. 3: CS → 80 kN."
+  },
+  {
+    q: "W przykładzie oznaczenia „CS90/550-20” liczba 550 oznacza:",
+    a: ["rozwarcie ramion w mm", "masę w kg", "minimalną siłę w kN", "pojemność zbiornika w litrach"],
+    correct: 0,
+    exp: "CS90/550-20 → typ CS, siła 90 kN, rozwarcie 550 mm, masa 20 kg."
+  },
+  {
+    q: "Najmniejsza siła rozpierania występuje zwykle:",
+    a: ["na końcówkach ramion (wierzchołkach)", "przy śrubach sworzni", "zawsze w połowie ramion", "nie zależy od miejsca"],
+    correct: 0,
+    exp: "Skrypt: najmniejsza na końcówkach, największa przy sworzniach."
+  },
+  {
+    q: "Rozpatrując stopień rozwarcia ramion: najmniejsze siły uzyskuje się zwykle przy:",
+    a: ["minimalnym rozwarciu (ramiona złożone)", "maksymalnym rozwarciu", "połowie rozwarcia", "siła jest stała"],
+    correct: 0,
+    exp: "Skrypt: najmniejsze siły przy minimalnym rozwarciu, rosną podczas rozwierania."
+  },
+  {
+    q: "Siła przy składaniu ramion (ściskanie/ciągnięcie) powinna wynosić co najmniej:",
+    a: ["60% nominalnej siły rozpierania", "30% nominalnej siły rozpierania", "80% nominalnej siły rozpierania", "100% nominalnej siły rozpierania"],
+    correct: 0,
+    exp: "Skrypt: przy składaniu ramion min. 60% nominalnej siły rozpierania."
+  },
+
+  // --- NARZĘDZIA COMBI / DEFINICJE PN-EN 13204 ---
+  {
+    q: "Narzędzie wielozadaniowe (COMBI) jest zdolne do wykonywania co najmniej czterech funkcji:",
+    a: ["rozpierania, rozciągania, zgniatania i cięcia", "gaśniczej, medycznej, chemicznej i wodnej", "oświetlenia, sygnalizacji, łączności i transportu", "podnoszenia, wiercenia, spawania i nitowania"],
+    correct: 0,
+    exp: "W słowniku PN-EN 13204: combi wykonuje min. 4 funkcje: rozpieranie/rozciąganie/zgniatanie/cięcie."
+  },
+  {
+    q: "Skrypt zaznacza, że narzędzia COMBI w porównaniu do nożyc i rozpieraczy:",
+    a: ["nie osiągną sił cięcia i rozpierania porównywalnych do dedykowanych nożyc i rozpieraczy", "zawsze mają większe siły", "nie mogą ciąć wcale", "służą wyłącznie do stabilizacji"],
+    correct: 0,
+    exp: "Podkreślono: combi jest uniwersalne, ale nie osiąga porównywalnych sił jak dedykowane narzędzia."
+  },
+  {
+    q: "Typ COMBI BK (wg tabeli w skrypcie) ma minimalną siłę rozpierającą:",
+    a: ["25–35 kN", "< 25 kN", "> 80 kN", "50–80 kN"],
+    correct: 0,
+    exp: "W tabeli typów COMBI: BK 25–35 kN."
+  },
+  {
+    q: "Typ COMBI AK (wg tabeli w skrypcie) ma minimalną siłę rozpierającą:",
+    a: ["< 25 kN", "25–35 kN", "50–80 kN", "> 80 kN"],
+    correct: 0,
+    exp: "W tabeli typów COMBI: AK < 25 kN."
+  },
+  {
+    q: "W słowniku PN-EN 13204 „Cylinder rozpierający” to narzędzie wykonujące funkcję pchania za pomocą:",
+    a: ["wymienialnych lub zintegrowanych stóp na obu końcach narzędzia", "ostrzy tnących", "łańcuchów i haków tylko", "wyłącznie dźwigni ręcznych"],
+    correct: 0,
+    exp: "Definicja: cylinder rozpierający – pchanie, stopy na obu końcach, tłok pojedynczy/podwójny/teleskopowy."
+  },
+  {
+    q: "„Agregat zasilający” w PN-EN 13204 to w uproszczeniu:",
+    a: ["pompa z silnikiem, zbiornikiem, zaworami i złączami do zasilania narzędzi", "akcesorium w postaci łańcuchów", "zestaw końcówek roboczych", "zwijadło z wężami bez pompy"],
+    correct: 0,
+    exp: "Definicja: agregat/pompa z silnikiem, pompą, zbiornikiem, zaworami i złączami – do zasilania narzędzi."
+  },
+
+  // --- ZASADY UŻYTKOWANIA ZESTAWÓW HYDRAULICZNYCH (BHP) ---
+  {
+    q: "Podczas użytkowania zestawów hydraulicznych należy unikać mechanicznego oddziaływania na węże, np.:",
+    a: ["rozciągania, skręcania, przełamywania, zgniatania i kontaktu z ostrymi krawędziami", "zwijania ich na bębnie", "stosowania nakładek na szybkozłącza", "kontroli po zakończeniu pracy"],
+    correct: 0,
+    exp: "W zasadach: unikać rozciągania/skręcania/przełamywania/zgniatania/kontaktu z ostrymi krawędziami."
+  },
+  {
+    q: "Zasady użytkowania mówią, aby unikać kontaktu węży z:",
+    a: ["wysoką temperaturą i otwartym ogniem", "wilgocią w każdych warunkach", "metalowymi elementami pojazdu", "nakładkami zabezpieczającymi"],
+    correct: 0,
+    exp: "Wprost: unikać kontaktu z wysoką temperaturą, otwartym ogniem."
+  },
+  {
+    q: "W zasadach użytkowania podkreślono, że szybkozłącza są wrażliwe na:",
+    a: ["zabrudzenia", "kolor", "temperaturę poniżej 0°C zawsze", "ciśnienie robocze"],
+    correct: 0,
+    exp: "Wprost: przestrzegać czystości szybkozłączy – są wrażliwe na zabrudzenia."
+  },
+  {
+    q: "Dla bezpieczeństwa zaleca się stosowanie:",
+    a: ["nakładek zabezpieczających na szybkozłącza", "młotka do dobijania szybkozłączy", "taśmy klejącej na szybkozłącza", "smaru grafitowego na szybkozłącza"],
+    correct: 0,
+    exp: "Zasady: stosować nakładki zabezpieczające na szybkozłącza."
+  },
+  {
+    q: "Podczas pracy narzędziami hydraul. należy trzymać z dala palce/dłonie od:",
+    a: ["ruchomych elementów narzędzia", "uchwytu do trzymania", "osłony ochronnej", "tabliczki znamionowej"],
+    correct: 0,
+    exp: "Zasady: trzymać z dala palce/dłonie od ruchomych elementów."
+  },
+  {
+    q: "Dla zwiększenia stabilności narzędzi w trakcie pracy zaleca się opieranie ich o:",
+    a: ["metalowe elementy (na gumie/plastiku narzędzia się ślizgają)", "elementy gumowe, bo zwiększają tarcie", "szkło pojazdu", "tapicerkę foteli"],
+    correct: 0,
+    exp: "Wprost: opierać o metalowe elementy; na gumie/plastiku narzędzia się ślizgają."
+  },
+  {
+    q: "Po zakończeniu pracy skrypt zaleca m.in.:",
+    a: ["kontrolę stanu ramion/ostrzy/węży/złączek wg instrukcji obsługi i zaleceń producenta", "pozostawienie narzędzi bez czyszczenia", "zanurzenie węży w wodzie na stałe", "rozkręcenie szybkozłączy narzędziami"],
+    correct: 0,
+    exp: "Po pracy: kontrola stanu elementów wg instrukcji i zaleceń producenta."
+  },
+  {
+    q: "Jedna z zasad cięcia nożycami brzmi: ciąć tak, aby materiał znajdował się maksymalnie blisko:",
+    a: ["sworznia centralnego", "końcówki ostrzy", "środka długości ostrzy", "uchwytu do trzymania"],
+    correct: 0,
+    exp: "Zasady: materiał jak najbliżej sworznia centralnego."
+  },
+  {
+    q: "W zasadach użytkowania wskazano, aby nie ciąć:",
+    a: ["elementów hartowanych i materiałów złożonych (stal/beton)", "aluminium", "plastiku", "elementów cienkościennych"],
+    correct: 0,
+    exp: "Wprost: nie ciąć elementów hartowanych i materiałów złożonych (stal/beton)."
+  },
+  {
+    q: "Podczas pracy narzędziem skrypt ostrzega, aby nie stać:",
+    a: ["między narzędziem a konstrukcją", "za ratownikiem obsługującym urządzenie", "w strefie oświetlonej", "przy agregacie zasilającym"],
+    correct: 0,
+    exp: "Zasady: nie stać między narzędziem a konstrukcją."
+  },
+  {
+    q: "Zasady użytkowania zabraniają używania zestawów węży do:",
+    a: ["noszenia, ciągnięcia lub przesuwania narzędzi lub agregatów", "zasilania narzędzi", "łączenia z agregatem", "stosowania nakładek na szybkozłącza"],
+    correct: 0,
+    exp: "Wprost: nie używać węży do noszenia/ciągnięcia/przesuwania narzędzi lub agregatów."
+  },
+
+  // --- DODATKOWE PYTANIA „PODSTAWY + SPRZĘT” (żeby pokryć szeroko) ---
+  {
+    q: "W minimalnym normatywie znajduje się pilarka łańcuchowa do drewna o napędzie:",
+    a: ["spalinowym", "elektrycznym", "akumulatorowym tylko", "pneumatycznym"],
+    correct: 0,
+    exp: "W normatywie: pilarka łańcuchowa do drewna o napędzie spalinowym."
+  },
+  {
+    q: "W minimalnym normatywie znajduje się piła tarczowa do stali i betonu o napędzie:",
+    a: ["spalinowym", "elektrycznym", "akumulatorowym", "hydraulicznym tylko"],
+    correct: 0,
+    exp: "W normatywie: piła tarczowa do stali i betonu o napędzie spalinowym (1 kpl.)."
+  },
+  {
+    q: "W słowniku PN-EN 13204 „Zestaw węża” to:",
+    a: [
+      "co najmniej jeden wąż hydrauliczny + łączniki + co najmniej jedno szybkozłącze + ciecz hydrauliczna",
+      "tylko wąż bez złącz",
+      "wąż i taśma izolacyjna",
+      "wąż z wodą gaśniczą"
+    ],
+    correct: 0,
+    exp: "Definicja: zestaw węża = wąż(e) + łączniki + szybkozłącze(a) + ciecz hydrauliczna."
+  },
+  {
+    q: "„Odległość rozpierania” w słowniku PN-EN 13204 oznacza:",
+    a: [
+      "odległość przesunięcia końcówek pomiędzy położeniem całkowicie zamkniętym i całkowicie otwartym (mm)",
+      "długość węża hydraulicznego",
+      "odległość agregatu od narzędzia",
+      "wysokość podnoszenia poduszek pneumatycznych"
+    ],
+    correct: 0,
+    exp: "Definicja: odległość przesunięcia końcówek między pełnym zamknięciem a pełnym otwarciem."
+  },
+  {
+    q: "„Operator” w PN-EN 13204 to osoba:",
+    a: ["uruchamiająca ręcznie sterowane urządzenie i wykonująca czynności przy użyciu narzędzia", "tylko dowodząca odcinkiem bojowym", "tylko obsługująca łączność radiową", "wyłącznie kierująca ruchem drogowym"],
+    correct: 0,
+    exp: "Definicja: operator uruchamia i wykonuje czynności narzędziem."
+  },
+  {
+    q: "„Pchanie” w słowniku PN-EN 13204 oznacza:",
+    a: ["ruch tłoka na zewnątrz w celu rozdzielenia części/elementów konstrukcyjnych", "ruch do wewnątrz szczęk", "pracę ostrzy przy cięciu", "wyłącznie transport narzędzia"],
+    correct: 0,
+    exp: "Definicja: pchanie = ruch tłoka na zewnątrz."
+  },
+  {
+    q: "W wymaganiach PN-EN 13204 wskazano, że ciecz hydrauliczna nie powinna powodować:",
+    a: ["toksycznych ani alergicznych skutków przy bezpośrednim kontakcie", "zmiany koloru na czerwony", "zwiększenia masy narzędzia", "wzrostu temperatury otoczenia"],
+    correct: 0,
+    exp: "Wymaganie: brak toksycznych/alergicznych skutków przy kontakcie."
+  }
+];
+
+/* =======================
+   UZUPEŁNIENIE DO 80 PYTAŃ
+   (Dorzucamy warianty na podstawie tabel/zasad, bez zmiany sensu)
+   ======================= */
+const EXTRA = [
+  // Nożyce – zdolność cięcia (wybrane pozycje z tab. A–H)
+  { q:"Zdolność cięcia 'D' (tablica) pozwala przeciąć pręt okrągły o średnicy:", a:["20 mm","16 mm","24 mm","28 mm"], correct:0, exp:"W tabeli zdolności cięcia: D → pręt okrągły φ 20 mm."},
+  { q:"Zdolność cięcia 'H' (tablica) pozwala przeciąć pręt okrągły o średnicy:", a:["28 mm","22 mm","18 mm","14 mm"], correct:0, exp:"W tabeli zdolności cięcia: H → pręt okrągły φ 28 mm."},
+  { q:"Zdolność cięcia 'A' (tablica) dla płaskownika wynosi:", a:["30×5 mm","50×5 mm","80×8 mm","110×10 mm"], correct:0, exp:"Tablica zdolności cięcia: A → płaskownik 30×5 mm."},
+  { q:"Zdolność cięcia 'G' (tablica) dla płaskownika wynosi:", a:["100×10 mm","80×10 mm","60×5 mm","40×5 mm"], correct:0, exp:"Tablica: G → płaskownik 100×10 mm."},
+
+  // Rozpieracze – parametry typów (min rozwarcie z tab. 3)
+  { q:"Typ rozpieracza AS ma minimalne rozwarcie ramion:", a:["600 mm","800 mm","500 mm","350 mm"], correct:0, exp:"Tab. 3: AS → min rozwarcie 600 mm."},
+  { q:"Typ rozpieracza BS ma minimalne rozwarcie ramion:", a:["800 mm","600 mm","500 mm","250 mm"], correct:0, exp:"Tab. 3: BS → min rozwarcie 800 mm."},
+  { q:"Typ rozpieracza CS ma minimalne rozwarcie ramion:", a:["500 mm","600 mm","800 mm","900 mm"], correct:0, exp:"Tab. 3: CS → min rozwarcie 500 mm."},
+
+  // Zasady pracy – doprecyzowania
+  { q:"Jedna z zasad mówi, by unikać kontaktu zestawów węża z:", a:["substancjami chemicznymi","wodą","metalem","powietrzem"], correct:0, exp:"W zasadach: unikać kontaktu z substancjami chemicznymi."},
+  { q:"W zasadach użytkowania wskazano, aby końcówki robocze (akcesoria) stosować:", a:["adekwatnie do wykonywanej pracy","zawsze te same, niezależnie od zadania","tylko do podnoszenia","tylko do cięcia szkła"], correct:0, exp:"Wprost: akcesoria dobierać adekwatnie do pracy."},
+  { q:"W wymaganiach PN-EN 13204 dla uchwytów do noszenia wskazano, że oś główna narzędzia powinna odchylać się od poziomu nie więcej niż:", a:["10 stopni","5 stopni","15 stopni","20 stopni"], correct:0, exp:"Wymaganie: równowaga – odchylenie osi głównej ≤ 10°."},
+  { q:"Wymaganie PN-EN 13204: pompy ręczne powinny być wyposażone w:", a:["ciśnieniowy zawór nadmiarowy ustawiony przez wytwórcę (±10%)","zawór odcinający wodę","wbudowaną sprężarkę","ładowarkę akumulatorów"], correct:0, exp:"Wymaganie: zawór nadmiarowy odporny na manipulacje, ustawiony przez producenta ±10%."},
+
+  // COMBI – typy
+  { q:"Dla typu COMBI BK minimalna odległość rozpierania wynosi:", a:["250–350 mm","< 250 mm","> 500 mm","zawsze 550 mm"], correct:0, exp:"W tabeli: BK → min odległość rozpierania 250–350 mm."},
+  { q:"Dla typu COMBI AK minimalna odległość rozpierania wynosi:", a:["< 250 mm","250–350 mm","> 350 mm","> 800 mm"], correct:0, exp:"W tabeli: AK → min odległość rozpierania < 250 mm."},
+
+  // Normatyw – elementy (krótkie)
+  { q:"W minimalnym normatywie znajduje się zestaw szekli i pęt linowych do wciągarki…", a:["tylko gdy jednostka posiada wciągarkę","zawsze obowiązkowo, nawet bez wciągarki","nigdy, bo to sprzęt specjalistyczny","wyłącznie w JRG specjalistycznych"], correct:0, exp:"W zestawieniu: **w przypadku gdy jednostka posiada na wyposażeniu wciągarkę."},
+  { q:"W minimalnym normatywie osprzęt do zasilania z butli sprężonego powietrza poduszek pneumatycznych występuje jako:", a:["1 kpl. (zalecane dla OSP)","2 kpl.","1 szt.","brak w normatywie"], correct:0, exp:"W normatywie: osprzęt do zasilania z butli – 1 kpl. (Z – zalecane dla OSP)."}
+];
+
+// Dołączamy EXTRA do głównej bazy, aby dojść do ok. 80 pytań.
+while (QUESTION_BANK.length < 80 && EXTRA.length) QUESTION_BANK.push(EXTRA.shift());
+
+/* =======================
+   LOGIKA QUIZU
+   ======================= */
+const state = {
+  mode: "start",   // start | quiz | end
+  order: [],
+  idx: 0,
+  correct: 0,
+  answered: false,
+  chosen: null,
+  shuffled: null,  // {options:[{txt,origIndex}], correctPos:int}
+};
+
+const $card = document.getElementById("card");
+
+function shuffle(array){
+  const a = array.slice();
+  for (let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function makeOrder(){
+  const indices = [...Array(QUESTION_BANK.length)].map((_,i)=>i);
+  return shuffle(indices);
+}
+
+function buildShuffled(question){
+  const tagged = question.a.map((txt, origIndex)=>({txt, origIndex}));
+  const options = shuffle(tagged);
+  const correctPos = options.findIndex(o => o.origIndex === question.correct);
+  return {options, correctPos};
+}
+
+function pct(){
+  return Math.round((state.idx / state.order.length) * 100);
+}
+
+function render(){
+  if (state.mode === "start") return renderStart();
+  if (state.mode === "quiz") return renderQuiz();
+  return renderEnd();
+}
+
+function renderStart(){
+  const total = QUESTION_BANK.length;
+  $card.innerHTML = `
+    <div class="center">
+      <p class="big">Start – test egzaminacyjny PSP</p>
+      <p class="hint">Zakres: <b>podstawowy + sprzęt</b>. Łącznie <b>${total}</b> pytań. Odpowiadasz A/B/C/D, po wyborze dostajesz uzasadnienie, a dopiero potem przechodzisz dalej.</p>
+      <div class="grid2">
+        <div class="card" style="border-radius:16px;border:1px solid var(--border);background:rgba(255,255,255,.03);padding:14px;">
+          <div style="font-weight:800;margin-bottom:6px;">Jak działa?</div>
+          <div style="color:var(--muted);font-size:13px;line-height:1.45;">
+            • Brak auto-przeskakiwania<br/>
+            • Losowa kolejność pytań i odpowiedzi<br/>
+            • Wynik na końcu + restart
+          </div>
+        </div>
+        <div class="card" style="border-radius:16px;border:1px solid var(--border);background:rgba(255,255,255,.03);padding:14px;">
+          <div style="font-weight:800;margin-bottom:6px;">Skróty klawiszowe</div>
+          <div style="color:var(--muted);font-size:13px;line-height:1.45;">
+            • <span class="kbd">1–4</span> wybór<br/>
+            • <span class="kbd">Enter</span> dalej (po odpowiedzi)<br/>
+            • <span class="kbd">R</span> restart
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="primary" id="startBtn">Start</button>
+        <button id="mixBtn">Nowe losowanie</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("startBtn").onclick = startQuiz;
+  document.getElementById("mixBtn").onclick = () => { state.order = makeOrder(); toast("Wylosowano nową kolejność pytań."); };
+}
+
+function renderQuiz(){
+  const qIndex = state.order[state.idx];
+  const q = QUESTION_BANK[qIndex];
+
+  if (!state.shuffled) state.shuffled = buildShuffled(q);
+
+  const total = state.order.length;
+  const done = state.idx;
+  const bar = (done/total)*100;
+
+  const optionsHtml = state.shuffled.options.map((o, pos)=>{
+    const letter = ["A","B","C","D"][pos] || "?";
+    return `
+      <button class="opt" data-pos="${pos}" ${state.answered ? "disabled" : ""}>
+        <span class="badge">${letter}</span>
+        <span class="txt">${escapeHtml(o.txt)}</span>
+      </button>
+    `;
+  }).join("");
+
+  $card.innerHTML = `
+    <div class="cardhead">
+      <div class="progressrow">
+        <div class="meta">
+          <span>Pytanie <b>${state.idx+1}</b> / ${total}</span>
+          <span>•</span>
+          <span>Poprawne: <b>${state.correct}</b></span>
+          <span>•</span>
+          <span>Postęp: <b>${Math.round(bar)}%</b></span>
+        </div>
+        <div class="chip">tryb egzamin</div>
+      </div>
+      <div class="bar"><div style="width:${bar}%;"></div></div>
+    </div>
+
+    <div class="cardbody">
+      <p class="q">${escapeHtml(q.q)}</p>
+      <p class="sub">Wybierz jedną odpowiedź. Po wyborze zobaczysz uzasadnienie i dopiero wtedy przejdziesz dalej.</p>
+
+      <div class="opts" id="opts">${optionsHtml}</div>
+
+      <div class="explain" id="explain">
+        <div class="tag" id="tag"></div>
+        <p id="expTxt"></p>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="score">
+        <span>Wynik: <b>${state.correct}</b> / ${state.idx}</span>
+        <span>•</span>
+        <span>Losowanie: <b>ON</b></span>
+      </div>
+      <div class="btnrow">
+        <button id="restartBtn">Restart</button>
+        <button class="primary" id="nextBtn" disabled>Dalej</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("restartBtn").onclick = restart;
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.onclick = next;
+
+  document.querySelectorAll(".opt").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      if (state.answered) return;
+      const pos = Number(btn.dataset.pos);
+      answer(pos);
+    });
+  });
+}
+
+function answer(pos){
+  state.answered = true;
+  state.chosen = pos;
+
+  const q = QUESTION_BANK[state.order[state.idx]];
+  const correctPos = state.shuffled.correctPos;
+
+  const opts = [...document.querySelectorAll(".opt")];
+  opts.forEach((b,i)=>{
+    b.classList.add("disabled");
+    if (i === correctPos) b.classList.add("correct");
+    else if (i === pos) b.classList.add("wrong");
+    else b.classList.add("neutral");
+  });
+
+  const ok = pos === correctPos;
+  if (ok) state.correct++;
+
+  const tag = document.getElementById("tag");
+  tag.innerHTML = ok
+    ? `✅ <b>Poprawna</b> • Twoja odpowiedź jest prawidłowa`
+    : `❌ <b>Błędna</b> • Poprawna odpowiedź: <b>${["A","B","C","D"][correctPos]}</b>`;
+
+  const exp = document.getElementById("expTxt");
+  exp.textContent = q.exp;
+
+  document.getElementById("explain").style.display = "block";
+  document.getElementById("nextBtn").disabled = false;
+  document.getElementById("nextBtn").focus();
+}
+
+function next(){
+  if (!state.answered) return;
+  state.idx++;
+  state.answered = false;
+  state.chosen = null;
+  state.shuffled = null;
+
+  if (state.idx >= state.order.length){
+    state.mode = "end";
+  }
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function startQuiz(){
+  state.mode = "quiz";
+  state.order = state.order.length ? state.order : makeOrder();
+  state.idx = 0;
+  state.correct = 0;
+  state.answered = false;
+  state.chosen = null;
+  state.shuffled = null;
+  render();
+}
+
+function restart(){
+  state.mode = "start";
+  state.order = makeOrder();
+  state.idx = 0;
+  state.correct = 0;
+  state.answered = false;
+  state.chosen = null;
+  state.shuffled = null;
+  render();
+}
+
+function renderEnd(){
+  const total = state.order.length;
+  const score = state.correct;
+  const percent = Math.round((score/total)*100);
+  let msg = "Dobra robota.";
+  if (percent >= 85) msg = "Bardzo mocny wynik — egzaminacyjnie wygląda to świetnie.";
+  else if (percent >= 70) msg = "Jest dobrze — dopracuj słabsze obszary i będzie pewniak.";
+  else if (percent >= 50) msg = "Średnio — warto powtórzyć normy i parametry sprzętu.";
+  else msg = "Warto wrócić do podstaw: definicje, normatyw, PN-EN 13204, zasady BHP.";
+
+  $card.innerHTML = `
+    <div class="center">
+      <p class="big">Koniec testu</p>
+      <p class="hint">Wynik: <b>${score}</b> / ${total} • <b>${percent}%</b></p>
+      <p class="hint" style="margin-top:8px;">${msg}</p>
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="primary" id="againBtn">Zrób jeszcze raz</button>
+        <button id="newOrderBtn">Nowe losowanie</button>
+      </div>
+      <div style="margin-top:14px;color:var(--muted);font-size:13px;line-height:1.45;">
+        Tip: jeśli chcesz, mogę zrobić też wersję <b>100/150 pytań</b> oraz tryb „bloki tematyczne” (ŚOI / normatyw / PN-EN 13204 / nożyce / rozpieracze / combi).
+      </div>
+    </div>
+  `;
+  document.getElementById("againBtn").onclick = startQuiz;
+  document.getElementById("newOrderBtn").onclick = () => { state.order = makeOrder(); startQuiz(); };
+}
+
+/* =======================
+   UX: klawisze + toast
+   ======================= */
+window.addEventListener("keydown", (e)=>{
+  const k = e.key.toLowerCase();
+
+  if (k === "r"){
+    e.preventDefault();
+    restart();
+    return;
+  }
+  if (state.mode !== "quiz") return;
+
+  if (!state.answered){
+    if (["1","2","3","4"].includes(e.key)){
+      const pos = Number(e.key) - 1;
+      const btn = document.querySelector(`.opt[data-pos="${pos}"]`);
+      if (btn) btn.click();
+    }
+  } else {
+    if (e.key === "Enter"){
+      e.preventDefault();
+      const nextBtn = document.getElementById("nextBtn");
+      if (nextBtn && !nextBtn.disabled) nextBtn.click();
+    }
+  }
+});
+
+function toast(text){
+  const t = document.createElement("div");
+  t.textContent = text;
+  Object.assign(t.style,{
+    position:"fixed", left:"50%", bottom:"18px", transform:"translateX(-50%)",
+    background:"rgba(17,27,46,.92)", color:"var(--text)", border:"1px solid var(--border)",
+    padding:"10px 12px", borderRadius:"14px", fontSize:"13px", boxShadow:"0 12px 40px rgba(0,0,0,.35)",
+    zIndex:9999, maxWidth:"92vw", textAlign:"center"
+  });
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity="0"; t.style.transition="opacity .25s ease"; }, 1200);
+  setTimeout(()=>{ t.remove(); }, 1600);
+}
+
+function escapeHtml(str){
+  return String(str)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/* START */
+state.order = makeOrder();
+render();
+</script>
+</body>
+</html>
+
+
